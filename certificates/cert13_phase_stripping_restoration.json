@@ -1,0 +1,36 @@
+{
+  "cases": [
+    {
+      "per_real_part": 23922124016544,
+      "per_times_wn2": 2320446029604768,
+      "ratio_real_part": "385003111783/1859331754491",
+      "restored_leq_1": true,
+      "wFw_real_part": 480483883505184,
+      "witness": "n8_gen"
+    },
+    {
+      "per_real_part": 1028160,
+      "per_times_wn2": 451362240,
+      "ratio_real_part": "351544/783615",
+      "restored_leq_1": true,
+      "wFw_real_part": 202489344,
+      "witness": "n9_s1"
+    },
+    {
+      "per_real_part": 19238523840,
+      "per_times_wn2": 1596797478720,
+      "ratio_real_part": "45691287/205349470",
+      "restored_leq_1": true,
+      "wFw_real_part": 355295447712,
+      "witness": "n9_gen"
+    },
+    {
+      "per_real_part": 9910306897920,
+      "per_times_wn2": 1100044065669120,
+      "ratio_real_part": "175766665/746015127",
+      "restored_leq_1": true,
+      "wFw_real_part": 259178493542400,
+      "witness": "n10_s2"
+    }
+  ]
+}

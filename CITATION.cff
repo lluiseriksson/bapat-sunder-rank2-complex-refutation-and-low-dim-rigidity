@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "Rank-Two Complex Refutation of the Bapat-Sunder Conjecture, Exact O(n^3) Cauchy-Binet Spectral Decomposition, and Low-Dimensional Rigidity"
+message: "If you use this work or its Lean 4 / Python verification artifacts, please cite it as below."
+type: software
+authors:
+  - family-names: Eriksson
+    given-names: Lluis
+date-released: "2026-11-27"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/lluiseriksson/bapat-sunder-rank2-complex-refutation-and-low-dim-rigidity"

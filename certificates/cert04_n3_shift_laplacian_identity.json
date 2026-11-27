@@ -1,0 +1,30 @@
+{
+  "per_A0": 1104,
+  "shifts": [
+    {
+      "exact_shift_laplacian": true,
+      "per_At": 1445,
+      "t": 1
+    },
+    {
+      "exact_shift_laplacian": true,
+      "per_At": 1846,
+      "t": 2
+    },
+    {
+      "exact_shift_laplacian": true,
+      "per_At": 2313,
+      "t": 3
+    },
+    {
+      "exact_shift_laplacian": true,
+      "per_At": 3469,
+      "t": 5
+    },
+    {
+      "exact_shift_laplacian": true,
+      "per_At": 4961,
+      "t": 7
+    }
+  ]
+}

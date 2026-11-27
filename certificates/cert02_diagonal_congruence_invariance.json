@@ -1,0 +1,7 @@
+{
+  "det_D_norm2": 400,
+  "exact_F_scaling": true,
+  "n": 4,
+  "per_A": 1600,
+  "per_DADstar": 640000
+}

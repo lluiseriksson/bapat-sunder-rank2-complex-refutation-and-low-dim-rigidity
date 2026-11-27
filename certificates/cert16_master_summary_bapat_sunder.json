@@ -1,0 +1,39 @@
+{
+  "circulant_roots_supremum": "(n-1)^(-1/n) < 1 for all n >= 3 and all r > 0",
+  "n2_rigidity": "exact_quadratic_identity_all_Hermitian_PSD",
+  "n3_shift_laplacian": "exact_rank2_reduction_plus_perp_collapse",
+  "real_balanced_saturation": "1/1 exact for all n = 2m",
+  "refutations": [
+    {
+      "exact_gap": 648442380656640,
+      "n": 8,
+      "per_A": 573191776350720,
+      "rank": 2,
+      "rayleigh_ratio": "7323964151911/7239531550263"
+    },
+    {
+      "exact_gap": 11572992,
+      "n": 9,
+      "per_A": 6088320,
+      "rank": 2,
+      "rayleigh_ratio": "2330161/2320115",
+      "s": 1
+    },
+    {
+      "exact_gap": 28015262426880,
+      "mode": "general",
+      "n": 9,
+      "per_A": 44125969104000,
+      "rank": 2,
+      "rayleigh_ratio": "640706718413/635842957575"
+    },
+    {
+      "exact_gap": 1147005482158080,
+      "n": 10,
+      "per_A": 120756089364480,
+      "rank": 2,
+      "rayleigh_ratio": "157887710521/145441904508",
+      "s": 2
+    }
+  ]
+}

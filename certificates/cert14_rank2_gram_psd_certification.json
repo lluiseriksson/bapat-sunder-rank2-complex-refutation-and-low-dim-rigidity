@@ -1,0 +1,36 @@
+{
+  "matrices": [
+    {
+      "exact_rank": 2,
+      "gram_2x2_det": 19316,
+      "hermitian_psd": true,
+      "n": 8,
+      "trace_A": 281,
+      "witness": "n8_gen"
+    },
+    {
+      "exact_rank": 2,
+      "gram_2x2_det": 176,
+      "hermitian_psd": true,
+      "n": 9,
+      "trace_A": 29,
+      "witness": "n9_s1"
+    },
+    {
+      "exact_rank": 2,
+      "gram_2x2_det": 4214,
+      "hermitian_psd": true,
+      "n": 9,
+      "trace_A": 132,
+      "witness": "n9_gen"
+    },
+    {
+      "exact_rank": 2,
+      "gram_2x2_det": 3824,
+      "hermitian_psd": true,
+      "n": 10,
+      "trace_A": 136,
+      "witness": "n10_s2"
+    }
+  ]
+}

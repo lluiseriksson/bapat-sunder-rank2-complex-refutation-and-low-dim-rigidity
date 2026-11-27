@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "esp_matches_ryser": true,
+      "n": 2,
+      "per_A": 79,
+      "row_sum_ok": true
+    },
+    {
+      "esp_matches_ryser": true,
+      "n": 3,
+      "per_A": 1104,
+      "row_sum_ok": true
+    },
+    {
+      "esp_matches_ryser": true,
+      "n": 4,
+      "per_A": 1600,
+      "row_sum_ok": true
+    },
+    {
+      "esp_matches_ryser": true,
+      "n": 5,
+      "per_A": 1008,
+      "row_sum_ok": true
+    },
+    {
+      "esp_matches_ryser": true,
+      "n": 6,
+      "per_A": 454572,
+      "row_sum_ok": true
+    },
+    {
+      "esp_matches_ryser": true,
+      "n": 7,
+      "per_A": 4929024,
+      "row_sum_ok": true
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "witnesses": [
+    {
+      "exact_gap": 41500312362024960,
+      "n": 8,
+      "per_times_norm2": 3553789013374464000,
+      "rayleigh_ratio_perp": "58517078869409/57841618056225",
+      "w_perp_F_w_perp": 3595289325736488960,
+      "w_perp_norm2": 6200,
+      "witness": "n8_gen"
+    },
+    {
+      "exact_gap": 937412352,
+      "n": 9,
+      "per_times_norm2": 216439776000,
+      "rayleigh_ratio_perp": "10483082/10437875",
+      "w_perp_F_w_perp": 217377188352,
+      "w_perp_norm2": 35550,
+      "witness": "n9_s1"
+    },
+    {
+      "exact_gap": 114700548215808000,
+      "n": 10,
+      "per_times_norm2": 1339185031052083200,
+      "rayleigh_ratio_perp": "788783408891/726554378826",
+      "w_perp_F_w_perp": 1453885579267891200,
+      "w_perp_norm2": 11090,
+      "witness": "n10_s2"
+    }
+  ]
+}

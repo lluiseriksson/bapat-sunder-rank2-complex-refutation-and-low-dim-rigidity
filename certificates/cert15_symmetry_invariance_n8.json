@@ -1,0 +1,21 @@
+{
+  "exact_invariance": true,
+  "per_original": 573191776350720,
+  "per_transformed": 573191776350720,
+  "permutation": [
+    3,
+    0,
+    7,
+    1,
+    5,
+    2,
+    6,
+    4
+  ],
+  "phase_rotation": [
+    0,
+    1
+  ],
+  "wFw_original": 56248044686676480,
+  "wFw_transformed": 56248044686676480
+}

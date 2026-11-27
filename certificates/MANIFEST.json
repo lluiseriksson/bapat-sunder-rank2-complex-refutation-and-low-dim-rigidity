@@ -1,0 +1,22 @@
+{
+  "certificate_count": 16,
+  "paper": 127,
+  "sha256": {
+    "cert01_esp_vs_ryser_n2_to_n7.json": "74686a53cdc98c9c0a10ed3e30f4a21535c8473f3749b1be7c8f59a9af4aa839",
+    "cert02_diagonal_congruence_invariance.json": "7dade88e6ccec8a0de67706a24d54c08d29608e2f1cc9bf5e5758463901b87f6",
+    "cert03_n2_exact_rigidity.json": "08de6d58f309105c05e3a4ac527a92f286aaa6e55ea23e73fd3b3fb5d1d912bb",
+    "cert04_n3_shift_laplacian_identity.json": "ab5cfdaf704142b8b5e7ae74b271afc7a6357f2579bebd0ffed65c0edb662a00",
+    "cert05_n3_rank2_perp_collapse.json": "ccd3edbb10fb13b5ae9833bfb6586fc08d1d4c7767c933a5fd6719cc1a70b110",
+    "cert06_circulant_exact_fourier_spectrum.json": "f17d69f5d1b099e1a261c16aae9a7807c2714b41ab6bb8eb6cc93035abe02974",
+    "cert07_real_balanced_boundary_saturation.json": "a473e7d9665b35656af09961121d9b625e8723f1365917968d9d200c0f9f9dad",
+    "cert08_refutation_rank2_n8_exact.json": "0c5bec4dc2f0b0cd109b533b0872105718574f284e2d253f53276ee9c6c25509",
+    "cert09_refutation_rank2_n9_s1_compact.json": "88918b70bd6969f87e8192677663ffa347685f2af87af78b43f45cc365d132a1",
+    "cert10_refutation_rank2_n9_general.json": "116980c23943aae426085215c99e8329f400d678af713d358c9a29720dbc4350",
+    "cert11_refutation_rank2_n10_s2_high_margin.json": "bacee33a59d3cac56bde628a7f100006acaf384abda81319f873836d11dc3b47",
+    "cert12_centered_1perp_witnesses.json": "6833dcee9ece56064b422a8258ce89b9a405b6dbe0f53b9ceb5dedf44d351f61",
+    "cert13_phase_stripping_restoration.json": "8d2cf0f808808106d86749e57f3befc364e3a712bd661dffac2965d9968576ec",
+    "cert14_rank2_gram_psd_certification.json": "53ec8d5799426822e6d2f74d0f8a099ce8a8add6fdfbd9153863426b4ab22929",
+    "cert15_symmetry_invariance_n8.json": "716a6fa1516a365c028de04e762f6b88c2d23fc832c98843716084c2725af32d",
+    "cert16_master_summary_bapat_sunder.json": "e9764780257358c63dda86bd7195dcf727bf77a24636b1aa40059bd1894627c3"
+  }
+}

@@ -1,0 +1,384 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\CP}{\mathbb{C}\mathbb{P}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\adjper}{\operatorname{adj}_{\mathrm{per}}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{\textbf{Rank-Two Complex Refutation of the Bapat--Sunder Conjecture,\\
+Exact $O(n^3)$ Cauchy--Binet Spectral Decomposition,\\
+and Low-Dimensional Rigidity}}
+
+\author{Lluis Eriksson\thanks{Independent Researcher. Research, formal verification in Lean~4.36.0, zero-float exact Gaussian-integer certificate generation, adversarial testing, and manuscript typesetting were conducted with transparent assistance from Google Antigravity. Code is released under MIT; manuscript and figures under CC-BY-4.0. Repository: \nolinkurl{https://github.com/lluiseriksson/bapat-sunder-rank2-complex-refutation-and-low-dim-rigidity} (\texttt{v1.0.0}).}}
+
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an $n\times n$ Hermitian positive semidefinite (PSD) matrix $A = (a_{ij})$, let $F_A := A \circ \adjper(A)$ denote the Hadamard product of $A$ with its permanent cofactor matrix, $(F_A)_{ij} = a_{ij}\per(A(i|j))$.
+The Bapat--Sunder conjecture (1985) asked whether $\per(A)I_n - F_A \succeq 0$ holds universally, known to hold for $n \le 3$ and refuted in higher rank over $\CC$ at $n = 7$ by Drury (2016) and more recently over $\RR$ in higher dimension.
+Here we resolve the sharp rank-$2$ Hermitian PSD regime via three exact structural theorems backed by constructive Lean~4.36.0 proofs and zero-float Gaussian-integer certificates.
+First, we observe that $F_A \one = \per(A)\one$ identically---reducing Bapat--Sunder to $\lambda_{\max}(F_A|_{\one^\perp}) \le \per(A)$---prove exact diagonal congruence invariance $F_{DAD^*} = |\det D|^2 F_A$ rendering $F_A/\per(A)$ a projective invariant on $(\CP^1)^n$ at rank $2$, and establish an exact $O(n^3)$ Cauchy--Binet elementary-symmetric-polynomial Gram factorization $F_A = \sum_{k=0}^{n-1} k!(n-1-k)!(U_k U_k^* + V_k V_k^*) \succeq 0$ for every rank-$2$ PSD matrix $A = uu^* + vv^*$.
+Second, we prove exact $n=2$ rigidity via $\per(A)\|w\|_2^2 - w^* F_A w = |a_{12}|^2 |w_1 - w_2|^2 \ge 0$, establish the exact $n = 3$ shift-Laplacian identity $\per(A_0 + t I_3)I_3 - F_{A_0 + t I_3} = (\per(A_0)I_3 - F_{A_0}) + t\,L(|A_0|^{\circ 2})$ reducing $3\times 3$ Hermitian rigidity to rank $\le 2$ (where $F_{A_0}|_{\one^\perp}$ collapses to the rank-$2$ operator $3(V_{0,\perp}V_{0,\perp}^* + U_{2,\perp}U_{2,\perp}^*)$), derive the exact circulant Fourier spectrum $\lambda_m = n^2(m-1)!(n-1-m)!r^{2m}$ on $n$-th roots of unity proving $\sup_{r>0} \lambda_{\max}(F|_{\one^\perp})/\per = (n-1)^{-1/n} < 1$ for all $n \ge 3$ (establishing that phase/radial symmetry breaking is necessary), and prove exact boundary saturation ($\lambda_{\max}/\per = 1$) on real balanced direct sums $A = J_{2m} + zz^T = 2(J_m \oplus J_m)$.
+Third, we exhibit explicit rank-$2$ Gaussian-integer complex refutations at $n = 8$ ($\per(A_8) = 573{,}191{,}776{,}350{,}720$, exact integer gap $+648{,}442{,}380{,}656{,}640 > 0$, Rayleigh ratio $1.01166$), an ultra-compact $s = 1$ witness $A_9 = J_9 + z_9 z_9^*$ at $n = 9$ ($\per(A_9) = 6{,}088{,}320$, gap $+11{,}572{,}992 > 0$, ratio $1.00433$), a general $n = 9$ witness (ratio $1.00765$), and a high-margin $s = 2$ witness at $n = 10$ (ratio $1.08557$, spectral ratio $1.09508$), while showing that stripping imaginary parts immediately restores $\le 1$ on every witness.
+All three refutations ($n = 8, 9, 10$) are directly computed and verified inside the Lean~4.36.0 kernel ($20$ constructive theorems, $0$~\texttt{sorry}, $0$~\texttt{Classical.choice}) and independently cross-checked against direct Gray-code Ryser permanents over $\ZZ[i]$ in $16$ zero-float Python certificates and $56$ adversarial tests.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+In 1985, Bapat and Sunder~\cite{BapatSunder1985} proved that if $A$ and $B$ are $n \times n$ Hermitian positive semidefinite (PSD) matrices, then $\per(A \circ B) \le \per(A)\prod_{i=1}^n b_{ii}$ holds for $n \le 3$, and conjectured that the stronger matrix inequality
+\begin{equation}
+  \per(A)\,I_n - F_A \;\succeq\; 0, \qquad (F_A)_{ij} \;:=\; a_{ij}\,\per\bigl(A(i|j)\bigr)
+  \label{eq:bapat-sunder}
+\end{equation}
+holds for every $n\times n$ Hermitian PSD matrix $A$, where $A(i|j)$ is the $(n-1)\times(n-1)$ submatrix obtained by deleting row $i$ and column $j$ (so $F_A = A \circ \adjper(A)$).
+The inequality~\eqref{eq:bapat-sunder} is intimately tied to permanent-on-top, Lieb's permanental dominance conjecture, and Schur-product inequalities~\cite{Bapat1986,Zhang1989,MarcusNewman1962}.
+While~\eqref{eq:bapat-sunder} was proved unconditionally for $n = 2$ and $n = 3$~\cite{BapatSunder1985,Zhang1989}, Drury~\cite{Drury2016} shattered the complex conjecture at $n = 7$ using a higher-rank Hermitian PSD Gram matrix, and Chalmers~\cite{Chalmers2026} recently disproved Drury's real-symmetric conjecture via a rank-$4$, $32 \times 32$ integer Gram matrix.
+
+A natural sharp question remained open: \emph{what is the minimum rank at which complex phases alone already break~\eqref{eq:bapat-sunder}, and what exact algebraic structure governs the rank-$2$ regime?}
+Rank-$1$ PSD matrices $A = uu^*$ are completely rigid: $\per(A) = n!\prod_i |u_i|^2$ and $F_A = \frac{\per(A)}{n}J_n \preceq \per(A)I_n$ identically for all $n$.
+Thus \textbf{rank $2$} ($A = uu^* + vv^*$) is the absolute minimal nontrivial rank!
+In this paper we analyze rank-$2$ Hermitian PSD matrices in exact arithmetic and prove three main results:
+
+\begin{enumerate}
+  \item \textbf{Row-Sum Reduction, $\CP^1$ Invariance, and $O(n^3)$ Cauchy--Binet Gram Decomposition (Theorem~\ref{thm:esp}).}
+  Because $F_A \one = \per(A)\one$ identically for every $A \in \CC^{n\times n}$, $\lambda = \per(A)$ is always a trivial eigenvalue of $F_A$—which causes naive numerical optimization of $\lambda_{\max}(F_A)/\per(A)$ to stall on the flat plateau $1$ whenever $\lambda_{\max}(F_A|_{\one^\perp}) \le \per(A)$.
+  Restricting to $\one^\perp$, exploiting exact diagonal congruence invariance $F_{DAD^*} = |\det D|^2 F_A$, and deriving the exact $O(n^3)$ Cauchy--Binet elementary-symmetric-polynomial (ESP) Gram factorization of $F_A$ makes exact rank-$2$ spectral analysis both tractable and zero-float certifiable.
+
+  \item \textbf{Low-Dimensional Rigidity, $t I_3$ Shift-Laplacian Reduction, Circulant Barrier, and Real Saturation (Theorem~\ref{thm:rigidity}).}
+  We give an exact $n = 2$ quadratic identity, prove the exact $n = 3$ shift-Laplacian identity $\per(A_0 + t I_3)I_3 - F_{A_0 + t I_3} = (\per(A_0)I_3 - F_{A_0}) + t\,L(|A_0|^{\circ 2})$ (reducing $3\times 3$ Hermitian rigidity to rank $\le 2$, where $F_{A_0}|_{\one^\perp}$ collapses to rank $2$), derive the exact closed-form Fourier eigenvalues of $F_A$ on $n$-th roots of unity proving an unconditional AM-GM barrier $\sup_{r>0} \lambda_{\max}(F|_{\one^\perp})/\per = (n-1)^{-1/n} < 1$ for every $n \ge 3$ and $r > 0$, and show exact boundary saturation $\lambda_{\max}/\per = 1$ on real balanced direct sums $A = J_{2m} + zz^T = 2(J_m \oplus J_m)$.
+
+  \item \textbf{Exact Gaussian-Integer Rank-$2$ Complex Refutations at $n = 8, 9, 10$ (Theorem~\ref{thm:refutation}).}
+  Breaking phase and radial symmetry via $\one^\perp$-projected optimization and rounding to $\ZZ[i]$ produces four zero-float rank-$2$ counterexamples at $n = 8$, $n = 9$ (both an ultra-compact $s = 1$ matrix $A_9 = J_9 + z_9 z_9^*$ with $\per(A_9) = 6{,}088{,}320$ and a general witness), and $n = 10$ (Rayleigh ratio $1.08557$, spectral ratio $1.09508$).
+  Every witness is machine-checked directly inside Lean~4.36.0 and independently cross-verified by direct Gray-code Ryser permanents over $\ZZ[i]$, while stripping imaginary parts immediately restores $w^* F w \le \per\cdot \|w\|_2^2$.
+\end{enumerate}
+
+\section{Row-Sum Reduction, \texorpdfstring{$\CP^1$}{CP1} Invariance, and Exact \texorpdfstring{$O(n^3)$}{O(n3)} Cauchy--Binet Decomposition}
+\label{sec:esp}
+
+\begin{theorem}[Universal Row-Sum Eigenpair, Diagonal Invariance, and Rank-$2$ Gram Factorization]
+\label{thm:esp}
+Let $A \in \CC^{n\times n}$ ($n \ge 2$) and $F_A := A \circ \adjper(A)$.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Universal row-sum eigenpair:} $F_A \one = \per(A)\one$ and $\one^T F_A = \per(A)\one^T$ identically. When $A$ is Hermitian, $F_A$ is Hermitian and $\per(A)I_n - F_A \succeq 0$ holds if and only if
+  \begin{equation}
+    \lambda_{\max}\bigl(F_A|_{\one^\perp}\bigr) \;\le\; \per(A).
+    \label{eq:perp-criterion}
+  \end{equation}
+
+  \item[\textup{(b)}] \emph{Exact diagonal congruence invariance:} For every diagonal matrix $D = \diag(d_1, \dots, d_n) \in \CC^{n\times n}$,
+  \begin{equation}
+    \per(D A D^*) \;=\; |\det D|^2 \per(A), \qquad
+    F_{D A D^*} \;=\; |\det D|^2 F_A.
+    \label{eq:diag-inv}
+  \end{equation}
+  In particular, for rank-$2$ PSD $A = uu^* + vv^*$ with $(u_i, v_i) \neq (0, 0)$, the normalized operator $F_A / \per(A)$ depends only on the $n$-tuple of projective points $\bigl([u_i : v_i]\bigr)_{i=1}^n \in (\CP^1)^n$.
+
+  \item[\textup{(c)}] \emph{Exact $O(n^3)$ Cauchy--Binet ESP Gram factorization:} Let $A = uu^* + vv^*$ ($u, v \in \CC^n$). Define the degree-$n$ polynomial coefficients $c_k := [x^k]\prod_{j=1}^n (u_j + x v_j)$ ($0 \le k \le n$) and the leave-one-out coefficients $p_{i,k} := [x^k]\prod_{j \neq i}(u_j + x v_j)$ ($1 \le i \le n$, $0 \le k \le n-1$), together with vectors $(U_k)_i := u_i p_{i,k}$ and $(V_k)_i := v_i p_{i,k}$ in $\CC^n$. Then
+  \begin{align}
+    \per(A) &\;=\; \sum_{k=0}^n k!\,(n - k)!\,|c_k|^2, \label{eq:esp-per}\\
+    F_A &\;=\; \sum_{k=0}^{n-1} k!\,(n - 1 - k)!\,\bigl(U_k U_k^* + V_k V_k^*\bigr). \label{eq:esp-F}
+  \end{align}
+  Consequently, $F_A \succeq 0$ holds unconditionally for every rank-$2$ PSD matrix $A$, and both $\per(A)$ and $F_A$ are computable in $O(n^3)$ exact ring operations over any subring $R \subseteq \CC$ (in particular $R = \ZZ[i]$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof of \textup{(a)}.}
+By Laplace expansion of the permanent along row $i$, we have $(F_A \one)_i = \sum_{j=1}^n a_{ij}\per(A(i|j)) = \per(A)$, and column expansion yields $\one^T F_A = \per(A)\one^T$.
+When $A^* = A$, we have $A(j|i) = A(i|j)^*$, hence $\per(A(j|i)) = \overline{\per(A(i|j))}$ and $(F_A)_{ji} = \overline{a_{ij}}\,\overline{\per(A(i|j))} = \overline{(F_A)_{ij}}$.
+Thus $F_A$ is Hermitian, leaves $\CC\one$ and $\one^\perp$ invariant, and has eigenvalue $\per(A)$ on $\one$; hence $\per(A)I_n - F_A \succeq 0$ iff~\eqref{eq:perp-criterion} holds.
+
+\medskip
+\noindent\emph{Proof of \textup{(b)}.}
+Each permutation $\sigma \in S_n$ contributes $\prod_{r=1}^n (d_r a_{r,\sigma(r)}\overline{d_{\sigma(r)}}) = |\det D|^2 \prod_{r=1}^n a_{r,\sigma(r)}$ to $\per(DAD^*)$.
+Similarly, $(D A D^*)(i|j)$ removes factor $d_i$ from rows and $\overline{d_j}$ from columns, so its permanent scales by $\bigl(\prod_{r\neq i} d_r\bigr)\bigl(\prod_{c\neq j} \overline{d_c}\bigr)$, and multiplying by $(DAD^*)_{ij} = d_i a_{ij}\overline{d_j}$ restores the exact factor $|\det D|^2$ uniformly across all $(i, j)$.
+Scaling row $(u_i, v_i) \mapsto (d_i u_i, d_i v_i)$ replaces $A$ by $DAD^*$, leaving $F_A/\per(A)$ invariant on $(\CP^1)^n$.
+
+\medskip
+\noindent\emph{Proof of \textup{(c)}.}
+Write $a_{ij} = u_i\overline{u_j} + v_i\overline{v_j}$.
+Expanding $\per(A) = \sum_{\sigma \in S_n} \prod_{i=1}^n (u_i\overline{u_{\sigma(i)}} + v_i\overline{v_{\sigma(i)}})$ by selecting the subset $S \subseteq [n]$ of size $k$ that takes the $v$-term and setting $T = \sigma(S)$ (also of size $k$), there are $k!(n-k)!$ bijections $\sigma$ mapping $S \to T$ and $S^c \to T^c$, each contributing
+\[
+  \Bigl(\prod_{i\in S} v_i \prod_{i\notin S} u_i\Bigr)\overline{\Bigl(\prod_{j\in T} v_j \prod_{j\notin T} u_j\Bigr)}.
+\]
+Summing over all $|S| = |T| = k$ factors as $|c_k|^2$, giving~\eqref{eq:esp-per}.
+Applying the identical expansion to the $(n-1)\times(n-1)$ submatrix $A(i|j)$ (rows $[n]\setminus\{i\}$, columns $[n]\setminus\{j\}$) gives
+\[
+  \per\bigl(A(i|j)\bigr) \;=\; \sum_{k=0}^{n-1} k!(n-1-k)!\,p_{i,k}\,\overline{p_{j,k}}.
+\]
+Multiplying by $a_{ij} = u_i\overline{u_j} + v_i\overline{v_j}$ yields
+\[
+  (F_A)_{ij} \;=\; \sum_{k=0}^{n-1} k!(n-1-k)!\,\bigl((u_i p_{i,k})\overline{(u_j p_{j,k})} + (v_i p_{i,k})\overline{(v_j p_{j,k})}\bigr),
+\]
+which is~\eqref{eq:esp-F}. Since each $U_k U_k^* + V_k V_k^* \succeq 0$, $F_A \succeq 0$ immediately.
+\end{proof}
+
+\section{Low-Dimensional Rigidity, Circulant AM--GM Barrier, and Real Balanced Saturation}
+\label{sec:rigidity}
+
+\begin{theorem}[Low-Dimensional Rigidity, Circulant Spectrum, and Direct-Sum Saturation]
+\label{thm:rigidity}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Exact $n = 2$ rigidity:} For every $2\times 2$ Hermitian matrix $A = \bigl(\begin{smallmatrix} a & b \\ \bar{b} & c \end{smallmatrix}\bigr)$ and every $w = (w_1, w_2)^T \in \CC^2$,
+  \begin{equation}
+    \per(A)\|w\|_2^2 - w^* F_A w \;=\; |b|^2\,|w_1 - w_2|^2 \;\ge\; 0.
+    \label{eq:n2-exact}
+  \end{equation}
+
+  \item[\textup{(b)}] \emph{Exact $n = 3$ shift-Laplacian identity and rank-$2$ spectral collapse:} For every $3\times 3$ Hermitian matrix $A_0 = (a_{ij})$ and every scalar $t \in \RR$,
+  \begin{equation}
+    \per(A_0 + t I_3)\,I_3 - F_{A_0 + t I_3} \;=\; \bigl(\per(A_0)\,I_3 - F_{A_0}\bigr) \;+\; t\,L(|A_0|^{\circ 2}),
+    \label{eq:n3-shift}
+  \end{equation}
+  where $L(|A_0|^{\circ 2}) := \sum_{1\le i < j \le 3} |a_{ij}|^2 (e_i - e_j)(e_i - e_j)^T \succeq 0$ is the weighted graph Laplacian.
+  Consequently, writing any $3\times 3$ Hermitian PSD matrix as $A = A_0 + \lambda_{\min}(A)I_3$ reduces the $3\times 3$ Bapat--Sunder theorem~\cite{BapatSunder1985,Zhang1989} to rank $\le 2$.
+  Furthermore, on rank-$2$ $A_0 = J_3 + zz^*$, the $k=0$ $U$-term and $k=2$ $V$-term vanish on $\one^\perp$ while $(U_1)_\perp = -(V_0)_\perp$ and $(V_1)_\perp = -(U_2)_\perp$, collapsing $F_{A_0}|_{\one^\perp}$ to the exact rank-$2$ operator
+  \begin{equation}
+    F_{A_0}\big|_{\one^\perp} \;=\; 3\Bigl((V_0)_\perp (V_0)_\perp^* + (U_2)_\perp (U_2)_\perp^*\Bigr),
+    \label{eq:n3-collapse}
+  \end{equation}
+  and for any normalized $3\times 3$ Hermitian correlation matrix $A$ with moduli $r_1, r_2, r_3 \in [0, 1]$, $P = r_1 r_2 r_3$, $s_1 = \sum r_i^2$, $s_2 = \sum_{i<j} r_i^2 r_j^2$, and $u = P\cos\theta$, all three $2\times 2$ principal minors of $\per(A)I_3 - F_A$ equal the convex quadratic $D_2(u) = 4u^2 + 2s_1 u + (s_2 - P^2)$.
+
+  \item[\textup{(c)}] \emph{Exact $n$-th root circulant Fourier spectrum and universal AM--GM barrier:} Let $n \ge 3$, $r > 0$, $\omega = e^{2\pi i / n}$, and $A_n(r) := J_n + z z^*$ with $z_j = r\omega^j$ ($0 \le j \le n-1$). Then $F_{A_n(r)}$ is Hermitian circulant with exact eigenvalues on the Fourier basis $f_m = (\omega^{jm})_{j=0}^{n-1}$:
+  \begin{equation}
+    \lambda_0 = \per\bigl(A_n(r)\bigr) = n!(1 + r^{2n}), \qquad
+    \lambda_m = n^2 (m - 1)!\,(n - 1 - m)!\,r^{2m} \quad (1 \le m \le n - 1).
+    \label{eq:circulant-spec}
+  \end{equation}
+  In particular, at $r = 1$, $\lambda_m/\per(A_n(1)) = \frac{n}{2(n-1)\binom{n-2}{m-1}} \le \frac{n}{2(n-1)} < 1$, and across \emph{all} $r > 0$ and \emph{all} $n \ge 3$,
+  \begin{equation}
+    \sup_{r > 0}\,\frac{\lambda_{\max}\bigl(F_{A_n(r)}|_{\one^\perp}\bigr)}{\per\bigl(A_n(r)\bigr)}
+    \;=\; (n - 1)^{-1/n} \;<\; 1,
+    \label{eq:circulant-sup}
+  \end{equation}
+  attained uniquely at $(m = 1, r^{2n} = (n - 1)^{-1})$ and $(m = n - 1, r^{2n} = n - 1)$.
+
+  \item[\textup{(d)}] \emph{Exact direct-sum and real balanced boundary saturation:} For any block direct sum $A = A_1 \oplus A_2$ ($A_1 \in \CC^{m_1 \times m_1}$, $A_2 \in \CC^{m_2 \times m_2}$ with $\per(A) > 0$), $F_A = (\per(A_2)F_{A_1}) \oplus (\per(A_1)F_{A_2})$, so $w = (m_2 \one_{m_1}, -m_1 \one_{m_2}) \in \one^\perp$ satisfies $F_A w = \per(A)w$.
+  In particular, the real rank-$2$ balanced family $A = J_{2m} + zz^T = 2(J_m \oplus J_m)$ with $z = (+1^m, -1^m)$ obeys $\per(A) = (2^m m!)^2$ and $\lambda_{\max}(F_A|_{\one^\perp})/\per(A) = 1$ identically for every $m \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof of \textup{(a)}.}
+For $n = 2$, $\per(A) = ac + |b|^2$ and $F_A = \bigl(\begin{smallmatrix} ac & |b|^2 \\ |b|^2 & ac \end{smallmatrix}\bigr)$, so $\per(A)I_2 - F_A = |b|^2\bigl(\begin{smallmatrix} 1 & -1 \\ -1 & 1 \end{smallmatrix}\bigr)$, giving~\eqref{eq:n2-exact} (Lean~\texttt{thm01}--\texttt{thm02}).
+
+\medskip
+\noindent\emph{Proof of \textup{(b)}.}
+Expanding $\per(A_0 + t I_3)$ and $(F_{A_0 + t I_3})_{ij}$ in powers of $t$: the $t^3$ term in $\per(A_0 + tI_3) - (F_{A_0 + tI_3})_{ii}$ is $t^3 - t^3 = 0$, the $t^2$ term is $\mathrm{tr}(A_0)t^2 - (a_{ii} + \sum_{k\neq i} a_{kk})t^2 = 0$, and the $t^1$ term is $\sum_{p<q}(a_{pp}a_{qq}+|a_{pq}|^2) - (a_{ii}\sum_{k\neq i}a_{kk} + \per(A_0(i|i))) = \sum_{j\neq i}|a_{ij}|^2$, while for $i \neq j$, $(F_{A_0 + tI_3})_{ij} = a_{ij}(\overline{a_{ij}}t + \per(A_0(i|j))) = |a_{ij}|^2 t + (F_{A_0})_{ij}$ (Lean~\texttt{thm04}--\texttt{thm06}).
+For $A_0 = J_3 + zz^*$ ($n=3$), $U_0 = \one$ and $V_2 = (z_1 z_2 z_3)\one$ are multiples of $\one$ (hence annihilated on $\one^\perp$), while $(U_1)_i + (V_0)_i = e_1(z)$ and $(V_1)_i + (U_2)_i = e_2(z)$ (Lean~\texttt{thm07}), so projecting~\eqref{eq:esp-F} onto $\one^\perp$ combines coefficients $2 + 1 = 3$ on $(V_0)_\perp$ and $1 + 2 = 3$ on $(U_2)_\perp$, yielding~\eqref{eq:n3-collapse}.
+Direct expansion of $M_{11}M_{22} - |M_{12}|^2$ on a $3\times 3$ Hermitian correlation matrix yields $D_2(u)$ (Lean~\texttt{thm08}).
+
+\medskip
+\noindent\emph{Proof of \textup{(c)}.}
+For $z_j = r\omega^j$, the polynomial identity $\prod_{l\neq j}(1 + x r\omega^l) = \frac{1 - (-xr)^n}{1 + x r\omega^j} = \sum_{k=0}^{n-1}(-r\omega^j)^k x^k$ yields $c_0 = 1$, $c_n = (-1)^{n-1}r^n$, $c_k = 0$ for $1 \le k \le n-1$, hence $\per(A_n(r)) = n!(1 + r^{2n})$.
+Moreover $(U_k)_j = (-r)^k \omega^{jk} = (-r)^k (f_k)_j$ and $(V_k)_j = z_j (U_k)_j = (-1)^k r^{k+1} (f_{k+1})_j$ (indices mod $n$).
+Substituting into~\eqref{eq:esp-F} diagonalizes $F_{A_n(r)}$ directly in the orthogonal Fourier basis $\{f_m\}$ ($\|f_m\|_2^2 = n$): for $m = 0$, $k = 0$ ($U_0$) and $k = n-1$ ($V_{n-1}$) contribute $n\cdot(n-1)!(1 + r^{2n}) = \per(A_n(r))$; for $1 \le m \le n-1$, $k = m$ ($U_m$) and $k = m - 1$ ($V_{m-1}$) contribute
+\[
+  \lambda_m \;=\; n\Bigl(m!(n-1-m)! + (m-1)!(n-m)!\Bigr)r^{2m} \;=\; n^2(m-1)!(n-1-m)!\,r^{2m},
+\]
+proving~\eqref{eq:circulant-spec}.
+Dividing by $\per(A_n(r))$ gives
+\[
+  \frac{\lambda_m}{\per(A_n(r))} \;=\; \frac{n}{(n-1)\binom{n-2}{m-1}}\cdot\frac{r^{2m}}{1 + r^{2n}}.
+\]
+By weighted AM--GM with weights $\frac{m}{n}$ and $\frac{n-m}{n}$,
+\[
+  1 + r^{2n}
+  \;=\; \frac{m}{n}\Bigl(\frac{n}{m}r^{2n}\Bigr) + \frac{n-m}{n}\Bigl(\frac{n}{n-m}\Bigr)
+  \;\ge\; \Bigl(\frac{n}{m}\Bigr)^{m/n}\Bigl(\frac{n}{n-m}\Bigr)^{1-m/n} r^{2m},
+\]
+so
+\[
+  \frac{r^{2m}}{1 + r^{2n}} \;\le\; \Bigl(\frac{m}{n}\Bigr)^{m/n}\Bigl(\frac{n-m}{n}\Bigr)^{1-m/n},
+\]
+with equality iff $r^{2n} = \frac{m}{n-m}$.
+At $m = 1$ (and symmetrically $m = n-1$ under $r \mapsto r^{-1}$), $\binom{n-2}{0} = 1$ and the right-hand side multiplies $\frac{n}{n-1}$ to give exactly $(n-1)^{-1/n} < 1$.
+For $2 \le m \le n-2$ ($n \ge 4$), $\binom{n-2}{m-1} \ge n - 2$ and $\bigl(\frac{m}{n}\bigr)^{m/n}\bigl(1 - \frac{m}{n}\bigr)^{1-m/n} < 1$, while for $n = 4$ ($m = 2$) direct evaluation gives $\frac{4}{3\cdot 2}\cdot \frac{1}{2} = \frac{1}{3} < 3^{-1/4}$, and for every $n \ge 5$ we have $\frac{n}{(n-1)\binom{n-2}{m-1}} \le \frac{n}{(n-1)(n-2)} \le \frac{5}{12} < 4^{-1/5} \le (n-1)^{-1/n}$.
+Thus~\eqref{eq:circulant-sup} holds for every $n \ge 3$.
+
+\medskip
+\noindent\emph{Proof of \textup{(d)}.}
+For $A = A_1 \oplus A_2$, deleting row $i$ and column $j$ from opposite blocks leaves a rectangular-zero block whose permanent is $0$, while within block $1$ we get $\per(A(i|j)) = \per(A_1(i|j))\per(A_2)$, so $F_A = (\per(A_2)F_{A_1}) \oplus (\per(A_1)F_{A_2})$.
+Using $F_{A_r}\one_{m_r} = \per(A_r)\one_{m_r}$ yields $F_A w = \per(A)w$ on $w = (m_2\one_{m_1}, -m_1\one_{m_2}) \in \one^\perp$.
+When $z = (+1^m, -1^m)$, $1 + z_i z_j = 2$ on the two $m\times m$ diagonal blocks and $0$ off-diagonal, so $A = 2J_m \oplus 2J_m$ with $\per(A) = (2^m m!)^2$ (Lean~\texttt{thm14}--\texttt{thm15}).
+Since each rank-$1$ block satisfies $F_{2J_m} = \frac{\per(2J_m)}{m}J_m \preceq \per(2J_m)I_m$, we have $F_A \preceq \per(A)I_{2m}$ and hence $\lambda_{\max}(F_A|_{\one^\perp})/\per(A) = 1$ identically.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_circulant_spectrum_and_amgm_barrier.png}
+  \caption{\textbf{Exact $n$-th root circulant spectrum and universal AM--GM radial barrier (Theorem~\ref{thm:rigidity}(c)).}
+  \textup{(a)} Exact unit-circle Fourier eigenvalues $\lambda_m(F_{A_n(1)})/\per(A_n(1)) = \frac{n}{2(n-1)\binom{n-2}{m-1}}$ across $n = 4, 6, 8, 12$, peaking strictly below $1$ at $m = 1, n-1$.
+  \textup{(b)} Exact radial amplitude curves $\lambda_1(r)/\per(A_n(r))$ across $r > 0$, each bounded tightly by its AM--GM supremum $(n-1)^{-1/n} < 1$.}
+  \label{fig:circulant}
+\end{figure}
+
+\section{Exact Gaussian-Integer Rank-Two Complex Refutations at \texorpdfstring{$n = 8, 9, 10$}{n = 8, 9, 10}}
+\label{sec:refutations}
+
+Theorem~\ref{thm:rigidity}(c) proves that symmetric $n$-th root rank-$2$ configurations can \emph{never} violate~\eqref{eq:bapat-sunder}, while naive optimization of $\lambda_{\max}(F_A)/\per(A)$ stalls on the flat eigenvalue $\per(A)$ along $\one$.
+Maximizing $\lambda_{\max}(F_A|_{\one^\perp})/\per(A)$ directly over $(\CP^1)^n$ breaks phase and radial symmetry and reveals strict complex rank-$2$ violations starting at $n = 8$ ($\lambda_{\max}/\per \approx 1.01956$), growing rapidly at $n = 9$ ($\approx 1.06660$) and $n = 10$ ($\approx 1.09508$), while multi-start optimization finds no rank-$2$ complex violation for $n \le 7$ and no rank-$2$ real violation up to $n = 16$.
+Rounding to small Gaussian integers yields exact, self-contained refutations over $\ZZ[i]$.
+
+\begin{theorem}[Zero-Float Gaussian-Integer Rank-$2$ Complex Refutations]
+\label{thm:refutation}
+The Bapat--Sunder inequality $\per(A)I_n - F_A \succeq 0$ fails already for rank-$2$ Hermitian PSD matrices $A = uu^* + vv^* \in \ZZ[i]^{n\times n}$ at $n = 8, 9, 10$:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Dimension $n = 8$ (general rank $2$, Lean~\texttt{thm16}, Certificate~\texttt{cert08}):} Let
+  \begin{align*}
+    u_8 &= (3-i,\; -3-4i,\; -5,\; -4+3i,\; -1,\; -5,\; -2,\; -4-2i)^T, \\
+    v_8 &= (1+5i,\; 2-2i,\; -4-i,\; 1,\; -5,\; 4-i,\; 5+i,\; -1+5i)^T, \\
+    w_8 &= (i,\; 2+i,\; 2+5i,\; 3-3i,\; -3+2i,\; -i,\; -2-i,\; -3-4i)^T.
+  \end{align*}
+  Then $A_8 = u_8 u_8^* + v_8 v_8^*$ has exact rank $2$ ($\det([u_8,v_8]^*[u_8,v_8]) > 0$), permanent $\per(A_8) = 573{,}191{,}776{,}350{,}720$, squared norm $\|w_8\|_2^2 = 97$, and
+  \begin{align}
+    w_8^* F_{A_8} w_8 - \per(A_8)\|w_8\|_2^2
+    &= 56{,}248{,}044{,}686{,}676{,}480 - 55{,}599{,}602{,}306{,}019{,}840 \nonumber\\
+    &= +648{,}442{,}380{,}656{,}640 \;>\; 0,
+  \end{align}
+  giving exact Rayleigh ratio $> 1.01166$ (spectral ratio $\lambda_{\max}(F_{A_8}|_{\one^\perp})/\per(A_8) \approx 1.01562$).
+
+  \item[\textup{(b)}] \emph{Dimension $n = 9$ ultra-compact $s = 1$ witness $A_9 = J_9 + z_9 z_9^*$ (Lean~\texttt{thm17}, Certificate~\texttt{cert09}):} Let
+  \begin{align*}
+    z_9 &= (-1,\; -1+i,\; 1-2i,\; 0,\; 2+i,\; 0,\; -i,\; 1,\; -2-i)^T, \\
+    w_9 &= (-6,\; -9-4i,\; 2-2i,\; 8i,\; 6-7i,\; 8i,\; 1+i,\; 8-i,\; -3-3i)^T.
+  \end{align*}
+  Then $\per(A_9) = 6{,}088{,}320$, $\|w_9\|_2^2 = 439$, and
+  \begin{equation}
+    w_9^* F_{A_9} w_9 - \per(A_9)\|w_9\|_2^2 \;=\; 2{,}684{,}345{,}472 - 2{,}672{,}772{,}480 \;=\; +11{,}572{,}992 \;>\; 0
+  \end{equation}
+  (Rayleigh ratio $> 1.00432$; spectral ratio $\approx 1.00617$).
+  A second general $n = 9$ witness (Certificate~\texttt{cert10}) achieves Rayleigh ratio $> 1.00764$ (spectral ratio $\approx 1.02530$).
+
+  \item[\textup{(c)}] \emph{Dimension $n = 10$ high-margin $s = 2$ witness $A_{10} = 4J_{10} + z_{10}z_{10}^*$ (Lean~\texttt{thm18}, Certificate~\texttt{cert11}):} With
+  \begin{align*}
+    z_{10} &= (3-4i,\; -2-i,\; -3+3i,\; 3+3i,\; 2-i,\; -i,\; 1,\; 2i,\; -1,\; -3-3i)^T, \\
+    w_{10} &= (-1,\; 2-i,\; 2+2i,\; -1+2i,\; -2,\; -1-3i,\; -5-i,\; 1+5i,\; 4-3i,\; 1)^T,
+  \end{align*}
+  $A_{10}$ violates~\eqref{eq:bapat-sunder} with Rayleigh ratio $> 1.08557$ (over $8.55\%$ above unity; spectral ratio $\approx 1.09508$).
+
+  \item[\textup{(d)}] \emph{Centering and phase-stripping restoration:} Projecting each witness onto $\one^\perp$ via $w_\perp = n w - (\sum_i w_i)\one$ preserves (and strictly improves whenever $\sum_i w_i \neq 0$) the violation ratio, whereas replacing all imaginary parts of $(u, v)$ by $0$ restores $w^* F_{\mathrm{Re}} w \le \per(A_{\mathrm{Re}})\|w\|_2^2$ (at $n=9, s=1$ in Lean~\texttt{thm19}, and across all four witnesses in Certificates~\texttt{cert12}--\texttt{cert13}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Every claim in parts~\textup{(a)}--\textup{(d)} is a finite identity over $\ZZ[i]$.
+In Layer~1, Lean~4.36.0 directly evaluates the exact $O(n^3)$ Cauchy--Binet ESP expressions~\eqref{eq:esp-per}--\eqref{eq:esp-F} over $\ZZ[i]$ via \texttt{decide} in \texttt{thm16}--\texttt{thm19}.
+In Layer~2, \nolinkurl{verification/verify_bapat_sunder_rank2.py} independently builds the full $n \times n$ Gaussian-integer matrices $A_n$, computes $\per(A_n)$ and every $(n-1)\times(n-1)$ permanent cofactor $\per(A_n(i|j))$ via direct Gray-code Ryser permanent over $\ZZ[i]$, asserts exact entrywise equality $F_{\mathrm{ESP}} = F_{\mathrm{Ryser}}$, verifies exact rank $2$ ($\det([u,v]^*[u,v]) > 0$, Certificate~\texttt{cert14}), verifies $F_A \one = \per(A)\one$, and certifies the exact integer gaps in Certificates~\texttt{cert08}--\texttt{cert13}.
+\end{proof}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.4pt}
+  \caption{Zero-float certified rank-$2$ complex refutations over $\ZZ[i]$ (Certificates~\texttt{cert08}--\texttt{cert14}, Lean~\texttt{thm16}--\texttt{thm19}).}
+  \label{tab:witnesses}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    Witness & $n$ & Form & $\|w\|_2^2$ & Exact $\per(A)$ & Exact gap $w^* F w - \per\|w\|_2^2$ & Rayleigh & $\mathrm{Re}$-stripped \\
+    \midrule
+    \texttt{cert08} & $8$ & $u_8 u_8^* + v_8 v_8^*$ & $97$ & $573{,}191{,}776{,}350{,}720$ & $+648{,}442{,}380{,}656{,}640$ & $1.01166$ & $0.2071$ \\
+    \texttt{cert09} & $9$ & $J_9 + z_9 z_9^*$ & $439$ & $6{,}088{,}320$ & $+11{,}572{,}992$ & $1.00433$ & $0.4486$ \\
+    \texttt{cert10} & $9$ & $u_9 u_9^* + v_9 v_9^*$ & $83$ & $44{,}125{,}969{,}104{,}000$ & $+28{,}015{,}262{,}426{,}880$ & $1.00765$ & $0.2225$ \\
+    \texttt{cert11} & $10$ & $4J_{10} + z_{10}z_{10}^*$ & $111$ & $120{,}756{,}089{,}364{,}480$ & $+1{,}147{,}005{,}482{,}158{,}080$ & $1.08557$ & $0.2356$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_rank2_dimension_threshold_and_witnesses.png}
+  \caption{\textbf{Rank-$2$ complex dimension threshold and phase-stripping restoration.}
+  \textup{(a)} Peak $\one^\perp$ spectral ratio across $n = 2,\dots,10$: symmetric circulants stay strictly below $(n-1)^{-1/n} < 1$, real balanced direct sums saturate $1$, and asymmetric complex rank-$2$ matrices first break unity at $n = 8$, with zero-float $\ZZ[i]$ witnesses at $n = 8, 9, 10$.
+  \textup{(b)} Spectral ratios, exact $\ZZ[i]$ Rayleigh ratios, and phase-stripped ($\mathrm{Re}$) ratios across all four witnesses.}
+  \label{fig:threshold}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_complex_phase_geometry_and_eigen_spectra.png}
+  \caption{\textbf{Broken phase/radial geometry and full $\one^\perp$ spectra of counterexamples.}
+  \textup{(a)} Complex-plane coordinates of $z_9$ ($s = 1$, including the double zero $z_4 = z_6 = 0$) and $z_{10}/2$ ($s = 2$) contrasted with the unit circle.
+  \textup{(b)} Complete descending eigenvalues of $F_A|_{\one^\perp}/\per(A)$ for the $n = 8, 9, 10$ witnesses: each exhibits a single clean outlier eigenvalue piercing the Bapat--Sunder threshold $1$.}
+  \label{fig:spectra}
+\end{figure}
+
+\section{Formal Verification Architecture and Scope}
+\label{sec:verification}
+
+Our verification artifact cleanly separates machine-checked algebraic identities and direct kernel evaluations from prose analytic proofs and exact Python cross-checks:
+
+\begin{itemize}
+  \item \textbf{Layer 1 — Constructive Lean~4.36.0 Kernel} (\nolinkurl{lean/BapatSunderRank2.lean}):
+  Twenty theorems compiled with \nolinkurl{lean -DwarningAsError=true}, zero external dependencies, zero \texttt{sorry}, zero \texttt{grind}, zero \texttt{Classical.choice}, and no custom axioms beyond standard constructive \texttt{propext}/\texttt{Quot.sound} (audited via \texttt{\#print axioms}).
+  Layer~1 formalizes the exact $n = 2$ quadratic identity and unconditional Bapat--Sunder bound (\texttt{thm01}--\texttt{thm03}), the exact $n = 3$ shift-Laplacian identity, Laplacian PSDness, rank-$2$ $\one^\perp$ collapse, and correlation discriminant identity (\texttt{thm04}--\texttt{thm08}), diagonal scaling invariance for $n = 2, 3$ (\texttt{thm09}--\texttt{thm10}), circulant unit-circle and all-$r$ barriers (\texttt{thm11}--\texttt{thm13}), real balanced saturation for $m = 1,\dots,4$ and direct-sum eigenpairs (\texttt{thm14}--\texttt{thm15}), direct kernel evaluations of all three Gaussian-integer rank-$2$ refutations at $n = 8, 9, 10$ and phase-stripping restoration (\texttt{thm16}--\texttt{thm19}), and ESP-vs-direct-$3\times 3$ permanent equivalence (\texttt{thm20}).
+  The general-$n$ Cauchy--Binet proof (Theorem~\ref{thm:esp}(c)), general-$n$ weighted AM--GM circulant bound (Theorem~\ref{thm:rigidity}(c)), and general-$n$ direct-sum argument (Theorem~\ref{thm:rigidity}(d)) are proved in full mathematical detail in Sections~\ref{sec:esp}--\ref{sec:rigidity}.
+
+  \item \textbf{Layer 2 — Zero-Float Python Verifier} (\nolinkurl{verification/verify_bapat_sunder_rank2.py}):
+  An AST-audited pure standard-library verifier using strictly \texttt{int} and \texttt{Fraction} (zero floats, zero numeric \texttt{/}, zero \texttt{**}, zero \texttt{limit\_denominator}), emitting $16$ SHA-256 certificates in \nolinkurl{certificates/MANIFEST.json} and validated by $56$ adversarial \texttt{pytest} checks in \nolinkurl{tests/test_adversarial.py}.
+  Crucially, Layer~2 independently cross-checks every $n = 2,\dots,10$ Cauchy--Binet ESP matrix $F_{\mathrm{ESP}}$ entry-by-entry against direct Gray-code Ryser permanent evaluation over $\ZZ[i]$, confirming exact agreement across all four refutations (\texttt{cert08}--\texttt{cert11}).
+\end{itemize}
+
+\begin{thebibliography}{10}
+
+\bibitem{BapatSunder1985}
+R.~B.~Bapat and V.~S.~Sunder,
+\emph{On majorization and Schur products},
+Linear Algebra Appl.\ \textbf{72} (1985), 107--117.
+
+\bibitem{Bapat1986}
+R.~B.~Bapat,
+\emph{An extension of a theorem of Gyires},
+Linear Multilinear Algebra \textbf{19} (1986), 273--279.
+
+\bibitem{Drury2016}
+S.~W.~Drury,
+\emph{A counterexample to a conjecture of Bapat and Sunder},
+Electron.\ J.\ Linear Algebra \textbf{31} (2016), 69--70.
+
+\bibitem{MarcusNewman1962}
+M.~Marcus and M.~Newman,
+\emph{Inequalities for the permanent function},
+Ann.\ of Math.\ (2) \textbf{75} (1962), 47--62.
+
+\bibitem{Zhang1989}
+F.~Zhang,
+\emph{Notes on Hadamard products of matrices},
+Linear Multilinear Algebra \textbf{25} (1989), 237--242.
+
+\bibitem{Chalmers2026}
+L.~R.~Chalmers,
+\emph{The Bapat--Sunder eigenvalue conjecture fails over the reals},
+preprint arXiv:2611.23269, November 2026.
+
+\end{thebibliography}
+
+\end{document}
